@@ -1,0 +1,44 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Payment Result | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="success-section">
+    <div class="container">
+        <div class="success-card">
+            <span class="success-badge">{% if payment %}{{ payment.get_status_display }}{% else %}Verification Error{% endif %}</span>
+            <h1>Khalti payment callback processed.</h1>
+            {% if verification_error %}
+            <p>{{ verification_error }}</p>
+            {% else %}
+            <p>The callback has been verified against Khalti sandbox lookup and the booking status has been updated accordingly.</p>
+            {% endif %}
+            {% if payment %}
+            <div class="summary-grid">
+                <div class="summary-box"><span>Booking ID</span><strong>{{ payment.booking.booking_code }}</strong></div>
+                <div class="summary-box"><span>Route</span><strong>{{ payment.booking.trip.route }}</strong></div>
+                <div class="summary-box"><span>Payment Status</span><strong>{{ payment.get_status_display }}</strong></div>
+                <div class="summary-box"><span>Booking Status</span><strong>{{ payment.booking.get_status_display }}</strong></div>
+                <div class="summary-box"><span>Callback Status</span><strong>{{ callback_status|default:"Not provided" }}</strong></div>
+                <div class="summary-box"><span>Ticket</span><strong>{% if payment.booking.ticket %}{{ payment.booking.ticket.ticket_number }}{% else %}Pending{% endif %}</strong></div>
+                <div class="summary-box"><span>Invoice</span><strong>{% if payment.booking.invoice %}{{ payment.booking.invoice.invoice_number }}{% else %}Pending{% endif %}</strong></div>
+            </div>
+            <div class="hero-actions justify-content-center">
+                <a href="{% url 'payments:detail' payment.booking.booking_code %}" class="btn btn-metro">View Payment Details</a>
+                {% if payment.booking.ticket %}
+                <a href="{% url 'tickets:ticket_detail' payment.booking.ticket.ticket_number %}" class="btn btn-metro-outline">View Ticket</a>
+                {% endif %}
+                {% if payment.booking.invoice %}
+                <a href="{% url 'tickets:invoice_detail' payment.booking.invoice.invoice_number %}" class="btn btn-metro-outline">View Invoice</a>
+                {% endif %}
+                <a href="{% url 'bookings:booking_success' payment.booking.booking_code %}" class="btn btn-metro-outline">Back to Booking</a>
+            </div>
+            {% else %}
+            <div class="hero-actions justify-content-center">
+                <a href="{% url 'core:home' %}" class="btn btn-metro">Return Home</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

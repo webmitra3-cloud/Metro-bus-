@@ -1,0 +1,57 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Booking Details | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="container">
+        <span class="eyebrow">Booking Detail</span>
+        <h1>{{ booking.booking_code }}</h1>
+        <p>View your route, passenger seats, payment state, and issued ticket or invoice links.</p>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="info-panel">
+                    <div class="summary-grid">
+                        <div class="summary-box"><span>Route</span><strong>{{ booking.trip.route }}</strong></div>
+                        <div class="summary-box"><span>Travel Date</span><strong>{{ booking.trip.travel_date|date:"F j, Y" }}</strong></div>
+                        <div class="summary-box"><span>Bus</span><strong>{{ booking.trip.bus.bus_name }}</strong></div>
+                        <div class="summary-box"><span>Status</span><strong>{{ booking.get_status_display }}</strong></div>
+                    </div>
+                    <div class="stack-grid mt-4">
+                        {% for seat in booking.seats.all %}
+                        <div class="passenger-card">
+                            <div class="passenger-card-head">
+                                <span class="route-chip">Seat {{ seat.seat_number }}</span>
+                                <strong>{{ seat.passenger.full_name }}</strong>
+                            </div>
+                            <p>{{ seat.passenger.phone }}{% if seat.passenger.email %} | {{ seat.passenger.email }}{% endif %}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="summary-card">
+                    <h3>Payment and Documents</h3>
+                    <div class="summary-line"><span>Total</span><strong>NPR {{ booking.total_amount }}</strong></div>
+                    <div class="summary-line"><span>Payment</span><strong>{% if booking.payment %}{{ booking.payment.get_status_display }}{% else %}Not initiated{% endif %}</strong></div>
+                    {% if booking.payment %}
+                    <a href="{% url 'payments:detail' booking.booking_code %}" class="btn btn-metro-outline w-100 mb-3">Payment Details</a>
+                    {% endif %}
+                    {% if booking.ticket %}
+                    <a href="{% url 'tickets:ticket_detail' booking.ticket.ticket_number %}" class="btn btn-metro-outline w-100 mb-3">View Ticket</a>
+                    {% endif %}
+                    {% if booking.invoice %}
+                    <a href="{% url 'tickets:invoice_detail' booking.invoice.invoice_number %}" class="btn btn-metro-outline w-100">View Invoice</a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "dashboard_base.html" %}
+
+{% block dashboard_title %}Reports and Analytics{% endblock %}
+{% block dashboard_subtitle %}Bookings, revenue, occupancy, route demand, and payment performance in one reporting surface.{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-secondary-grid">
+    {% for stat in report_cards %}
+    <div class="dashboard-panel compact-panel">
+        <span>{{ stat.label }}</span>
+        <strong>{{ stat.value }}</strong>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="dashboard-layout-grid">
+    <div class="dashboard-panel">
+        <h3>Popular Routes</h3>
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Route</th>
+                        <th>Bookings</th>
+                        <th>Revenue</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in popular_routes %}
+                    <tr>
+                        <td>{{ row.trip__route__source_city }} to {{ row.trip__route__destination_city }}</td>
+                        <td>{{ row.bookings }}</td>
+                        <td>NPR {{ row.revenue }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3">No route data available yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="dashboard-panel">
+        <h3>Payment Breakdown</h3>
+        <div class="stack-grid">
+            {% for item in payment_breakdown %}
+            <div class="summary-line">
+                <span>{{ item.status|title }}</span>
+                <strong>{{ item.total }} / NPR {{ item.amount }}</strong>
+            </div>
+            {% empty %}
+            <p>No payment data available yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-panel">
+    <h3>Trip Occupancy Report</h3>
+    <div class="dashboard-table-wrap">
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>Route</th>
+                    <th>Travel Date</th>
+                    <th>Bus</th>
+                    <th>Booked</th>
+                    <th>Capacity</th>
+                    <th>Occupancy</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in occupancy_rows %}
+                <tr>
+                    <td>{{ row.route }}</td>
+                    <td>{{ row.travel_date|date:"Y-m-d" }}</td>
+                    <td>{{ row.bus }}</td>
+                    <td>{{ row.booked }}</td>
+                    <td>{{ row.capacity }}</td>
+                    <td>{{ row.occupancy }}%</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6">No trip occupancy data available yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="dashboard-panel">
+    <h3>Date-wise Booking Report</h3>
+    <div class="dashboard-table-wrap">
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Total Bookings</th>
+                    <th>Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in daily_booking_rows %}
+                <tr>
+                    <td>{{ row.created_at__date|date:"Y-m-d" }}</td>
+                    <td>{{ row.bookings }}</td>
+                    <td>NPR {{ row.revenue }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3">No booking report data available yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

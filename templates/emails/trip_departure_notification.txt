@@ -1,0 +1,16 @@
+Dear {{ booking.contact_name }},
+
+Your Metro Bus trip is now departing.
+
+Route: {{ trip.route.source_city }} to {{ trip.route.destination_city }}
+Travel Date: {{ trip.travel_date }}
+Departure Time: {{ trip.departure_datetime|date:"h:i A" }}
+Bus: {{ trip.bus.bus_name }} ({{ trip.bus.bus_number }})
+Driver: {{ driver.full_name }}
+Seats: {{ seat_numbers }}
+Payment Status: {{ payment_status }}
+
+If you need to review your booking, please visit:
+{{ website_url }}
+
+Thank you for travelling with Metro Bus.

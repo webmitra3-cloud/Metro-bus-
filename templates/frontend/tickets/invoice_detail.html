@@ -1,0 +1,34 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Invoice | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-shell">
+    <div class="container">
+        <div class="print-header">
+            <span class="eyebrow">Invoice</span>
+            <h1>{{ invoice.invoice_number }}</h1>
+            <p>Payment receipt generated for the confirmed Metro Bus booking.</p>
+        </div>
+        <div class="invoice-layout">
+            <div class="info-panel">
+                <h2>Billing Summary</h2>
+                <div class="summary-grid">
+                    <div class="summary-box"><span>Booking Code</span><strong>{{ invoice.booking.booking_code }}</strong></div>
+                    <div class="summary-box"><span>Issued On</span><strong>{{ invoice.generated_at|date:"F j, Y h:i A" }}</strong></div>
+                    <div class="summary-box"><span>Passenger</span><strong>{{ invoice.booking.contact_name }}</strong></div>
+                    <div class="summary-box"><span>Route</span><strong>{{ invoice.booking.trip.route }}</strong></div>
+                </div>
+            </div>
+            <div class="summary-card">
+                <h3>Amount Breakdown</h3>
+                <div class="summary-line"><span>Subtotal</span><strong>NPR {{ invoice.subtotal }}</strong></div>
+                <div class="summary-line"><span>Discount</span><strong>NPR {{ invoice.discount }}</strong></div>
+                <div class="summary-line"><span>Tax</span><strong>NPR {{ invoice.tax_amount }}</strong></div>
+                <div class="summary-line total"><span>Total</span><strong>NPR {{ invoice.total }}</strong></div>
+                <button type="button" class="btn btn-metro-outline w-100" onclick="window.print()">Print Invoice</button>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

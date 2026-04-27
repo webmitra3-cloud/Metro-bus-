@@ -1,0 +1,105 @@
+{% extends "dashboard_base.html" %}
+
+{% block dashboard_title %}Staff Management{% endblock %}
+{% block dashboard_subtitle %}Driver and helper visibility for operational planning.{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-secondary-grid">
+    <div class="dashboard-panel compact-panel">
+        <span>Total Drivers</span>
+        <strong>{{ driver_count }}</strong>
+    </div>
+    <div class="dashboard-panel compact-panel">
+        <span>Total Helpers</span>
+        <strong>{{ helper_count }}</strong>
+    </div>
+</div>
+
+<div class="dashboard-layout-grid">
+    <div class="dashboard-panel">
+        <h3>Recent Drivers</h3>
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for driver in recent_drivers %}
+                    <tr>
+                        <td>{{ driver.full_name }}</td>
+                        <td>{{ driver.phone }}</td>
+                        <td><span class="status-pill">{{ driver.get_status_display }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3">No drivers available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="dashboard-panel">
+        <h3>Recent Helpers</h3>
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for helper in recent_helpers %}
+                    <tr>
+                        <td>{{ helper.full_name }}</td>
+                        <td>{{ helper.phone }}</td>
+                        <td><span class="status-pill">{{ helper.get_status_display }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3">No helpers available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-panel">
+    <div class="dashboard-panel-head">
+        <div>
+            <h3>Recent Assignments</h3>
+            <p>Latest driver and helper assignments linked to scheduled trips.</p>
+        </div>
+        <a href="{% url 'dashboard:assignments' %}" class="btn btn-metro-outline">Manage Assignments</a>
+    </div>
+    <div class="dashboard-table-wrap">
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>Trip</th>
+                    <th>Driver</th>
+                    <th>Helper</th>
+                    <th>Assigned</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in recent_assignments %}
+                <tr>
+                    <td>{{ assignment.trip.route }} on {{ assignment.trip.travel_date|date:"Y-m-d" }}</td>
+                    <td>{{ assignment.driver.full_name }}</td>
+                    <td>{{ assignment.helper.full_name }}</td>
+                    <td>{{ assignment.created_at|date:"M j, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">No assignments created yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

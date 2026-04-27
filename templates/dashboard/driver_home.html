@@ -1,0 +1,54 @@
+{% extends "dashboard_base.html" %}
+
+{% block dashboard_title %}Driver Dashboard{% endblock %}
+{% block dashboard_subtitle %}Assigned trips, booked seats, payment visibility, and departure controls in one place.{% endblock %}
+
+{% block dashboard_content %}
+<div class="driver-summary-grid">
+    {% for stat in stats %}
+    <div class="dashboard-panel compact-panel">
+        <span>{{ stat.label }}</span>
+        <strong>{{ stat.value }}</strong>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="dashboard-layout-grid">
+    <div class="dashboard-panel">
+        <div class="dashboard-panel-head">
+            <div>
+                <h3>Upcoming Assigned Trips</h3>
+                <p>Each trip includes booked-seat count plus paid and unpaid booking visibility.</p>
+            </div>
+        </div>
+        <div class="stack-grid">
+            {% for row in trip_rows %}
+            <div class="assignment-trip-card">
+                <div>
+                    <strong>{{ row.trip.route }}</strong>
+                    <p>{{ row.trip.bus.bus_name }} | {{ row.trip.travel_date|date:"M j, Y" }} | {{ row.trip.departure_datetime|date:"h:i A" }}</p>
+                    <p>Booked seats: {{ row.booked_seats }} | Paid: {{ row.paid_count }} | Unpaid: {{ row.unpaid_count }}</p>
+                </div>
+                <a href="{% url 'dashboard:driver_trip_detail' row.trip.pk %}" class="btn btn-metro-outline">Open Report</a>
+            </div>
+            {% empty %}
+            <p>No trips are assigned to this driver yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="dashboard-panel">
+        <h3>Next Trip</h3>
+        {% if next_trip %}
+        <div class="trip-report-card">
+            <strong>{{ next_trip.trip.route }}</strong>
+            <p>{{ next_trip.trip.bus.bus_name }}</p>
+            <p>{{ next_trip.trip.travel_date|date:"M j, Y" }} at {{ next_trip.trip.departure_datetime|date:"h:i A" }}</p>
+            <a href="{% url 'dashboard:driver_trip_detail' next_trip.trip.pk %}" class="btn btn-metro mt-2">View Passenger Report</a>
+        </div>
+        {% else %}
+        <p>No upcoming trip is currently assigned.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

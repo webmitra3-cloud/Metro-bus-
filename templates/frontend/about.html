@@ -1,0 +1,42 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}About | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="container">
+        <span class="eyebrow">About</span>
+        <h1>Designed for reliable premium road travel.</h1>
+        <p>{{ PROJECT_NAME }} is structured as a modern intercity ticketing platform for Nepal with a passenger-first booking experience and an operations-focused admin system.</p>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="row g-4 align-items-stretch">
+            <div class="col-lg-7">
+                <div class="info-panel h-100">
+                    <span class="eyebrow">Platform Vision</span>
+                    <h2>More than a simple ticket form</h2>
+                    <p>Metro Bus is built as a complete premium booking system concept with user accounts, searchable trips, seat layout booking, Khalti payment integration, ticket generation, staff assignment, and analytics for administrators.</p>
+                    <ul class="metro-list">
+                        {% for item in principles %}
+                        <li>{{ item }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="stats-panel h-100">
+                    {% for item in metrics %}
+                    <div class="metric-tile">
+                        <strong>{{ item.value }}</strong>
+                        <span>{{ item.label }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

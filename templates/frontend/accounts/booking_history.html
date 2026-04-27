@@ -1,0 +1,59 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Booking History | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="container">
+        <span class="eyebrow">Booking History</span>
+        <h1>Your bookings, payments, and travel records.</h1>
+        <p>Review reservation status, payment progress, and issued travel documents in one place.</p>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="account-panel">
+            <div class="dashboard-table-wrap">
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>Booking</th>
+                            <th>Route</th>
+                            <th>Travel Date</th>
+                            <th>Status</th>
+                            <th>Payment</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in bookings %}
+                        <tr>
+                            <td><a href="{% url 'accounts:booking_detail' booking.booking_code %}">{{ booking.booking_code }}</a></td>
+                            <td>{{ booking.trip.route }}</td>
+                            <td>{{ booking.trip.travel_date|date:"Y-m-d" }}</td>
+                            <td><span class="status-pill">{{ booking.get_status_display }}</span></td>
+                            <td>{% if booking.payment %}{{ booking.payment.get_status_display }}{% else %}Not initiated{% endif %}</td>
+                            <td>NPR {{ booking.total_amount }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="6">No bookings found yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% if is_paginated %}
+            <div class="dashboard-pagination">
+                {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-metro-outline">Previous</a>
+                {% endif %}
+                <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="btn btn-metro-outline">Next</a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}

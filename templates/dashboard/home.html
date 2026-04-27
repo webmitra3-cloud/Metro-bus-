@@ -1,0 +1,170 @@
+{% extends "dashboard_base.html" %}
+
+{% block dashboard_title %}Metro Bus Dashboard{% endblock %}
+{% block dashboard_subtitle %}Snapshot of operations, fleet activity, booking performance, and payment flow.{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-layout-grid dashboard-layout-grid-equal">
+    <div class="dashboard-panel">
+        <div class="dashboard-panel-head">
+            <div>
+                <h3>Admin Quick Actions</h3>
+                <p>Use these shortcuts to keep the booking system operational.</p>
+            </div>
+        </div>
+        <div class="dashboard-action-grid">
+            {% for action in admin_actions %}
+            <a href="{{ action.url }}" class="dashboard-action-card">
+                <strong>{{ action.title }}</strong>
+                <p>{{ action.description }}</p>
+                <span>{{ action.label }}</span>
+            </a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="dashboard-panel">
+        <div class="dashboard-panel-head">
+            <div>
+                <h3>Booking Readiness</h3>
+                <p>These are the minimum pieces needed before passengers can complete bookings.</p>
+            </div>
+        </div>
+        <div class="stack-grid">
+            {% for step in booking_setup_steps %}
+            <div class="dashboard-check-row">
+                <div>
+                    <strong>{{ step.label }}</strong>
+                    <p>{{ step.status }}</p>
+                </div>
+                <span class="status-pill {% if step.done %}status-pill-success{% else %}status-pill-warning{% endif %}">{{ step.value }}</span>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="stats-grid">
+    {% for stat in stats %}
+    <div class="stat-card">
+        <span>{{ stat.label }}</span>
+        <strong>{{ stat.value }}</strong>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="dashboard-secondary-grid">
+    {% for stat in secondary_stats %}
+    <div class="dashboard-panel compact-panel">
+        <span>{{ stat.label }}</span>
+        <strong>{{ stat.value }}</strong>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="dashboard-layout-grid">
+    <div class="dashboard-panel">
+        <h3>Recent Bookings</h3>
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Booking</th>
+                        <th>Passenger</th>
+                        <th>Route</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in recent_bookings %}
+                    <tr>
+                        <td>{{ booking.booking_code }}</td>
+                        <td>{{ booking.contact_name }}</td>
+                        <td>{{ booking.trip.route }}</td>
+                        <td><span class="status-pill">{{ booking.get_status_display }}</span></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4">No bookings available yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="dashboard-panel">
+        <h3>Booking Breakdown</h3>
+        <div class="stack-grid">
+            {% for item in booking_breakdown %}
+            <div class="summary-line">
+                <span>{{ item.status|title }}</span>
+                <strong>{{ item.total }}</strong>
+            </div>
+            {% empty %}
+            <p>No booking data yet.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-layout-grid">
+    <div class="dashboard-panel">
+        <h3>Recent Payments</h3>
+        <div class="dashboard-table-wrap">
+            <table class="dashboard-table">
+                <thead>
+                    <tr>
+                        <th>Booking</th>
+                        <th>Status</th>
+                        <th>Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in recent_payments %}
+                    <tr>
+                        <td>{{ payment.booking.booking_code }}</td>
+                        <td><span class="status-pill">{{ payment.get_status_display }}</span></td>
+                        <td>NPR {{ payment.amount }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3">No payments recorded yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="dashboard-panel">
+        <h3>Operations Snapshot</h3>
+        <div class="summary-line"><span>Drivers</span><strong>{{ fleet_overview.drivers }}</strong></div>
+        <div class="summary-line"><span>Helpers</span><strong>{{ fleet_overview.helpers }}</strong></div>
+        <div class="summary-line"><span>Issued Tickets</span><strong>{{ fleet_overview.tickets }}</strong></div>
+    </div>
+</div>
+
+<div class="dashboard-panel">
+    <h3>Recent Contact Messages</h3>
+    <div class="dashboard-table-wrap">
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Received</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in recent_messages %}
+                <tr>
+                    <td>{{ item.name }}</td>
+                    <td>{{ item.subject }}</td>
+                    <td><span class="status-pill">{{ item.get_status_display }}</span></td>
+                    <td>{{ item.created_at|date:"M j, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4">No messages received yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

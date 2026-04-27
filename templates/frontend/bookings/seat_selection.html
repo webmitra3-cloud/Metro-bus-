@@ -1,0 +1,63 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Seat Selection | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero booking-hero">
+    <div class="container">
+        <span class="eyebrow">Seat Selection</span>
+        <h1>Choose your preferred seats.</h1>
+        <p>{{ trip.route }} | {{ trip.travel_date|date:"F j, Y" }} | {{ trip.bus.bus_name }}</p>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <form method="post" class="seat-shell">
+                    {% csrf_token %}
+                    <div class="seat-legend">
+                        <span><i class="seat seat-sm"></i> Available</span>
+                        <span><i class="seat seat-sm selected"></i> Selected</span>
+                        <span><i class="seat seat-sm booked"></i> Booked</span>
+                    </div>
+                    {% if hold_expires_at %}
+                    <div class="hold-banner">Selected seats are held until {{ hold_expires_at|date:"h:i A" }}.</div>
+                    {% endif %}
+                    <div class="seat-map">
+                        <div class="driver-bay">Driver</div>
+                        <div class="seat-grid">
+                            {% for row in seat_rows %}
+                                {% for item in row %}
+                                    {% if item.type == "gap" %}
+                                    <span class="seat-gap"></span>
+                                    {% else %}
+                                    <label class="seat-selector">
+                                        <input type="checkbox" name="selected_seats" value="{{ item.label }}" {% if item.state == 'selected' %}checked{% endif %} {% if item.state == 'booked' %}disabled{% endif %}>
+                                        <span class="seat {{ item.state }}">{{ item.label }}</span>
+                                    </label>
+                                    {% endif %}
+                                {% endfor %}
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="seat-actions">
+                        <button type="submit" class="btn btn-metro">Reserve Selected Seats</button>
+                    </div>
+                </form>
+            </div>
+            <div class="col-lg-4">
+                <div class="summary-card">
+                    <h3>Selected Seats</h3>
+                    <div class="summary-line"><span>Seats</span><strong>{% if selected_seats %}{{ selected_seats|join:", " }}{% else %}Choose seats{% endif %}</strong></div>
+                    <div class="summary-line"><span>Fare</span><strong>NPR {{ selected_total }}</strong></div>
+                    <div class="summary-line"><span>Service Fee</span><strong>NPR 0</strong></div>
+                    <div class="summary-line"><span>Unavailable</span><strong>{{ booked_seat_count }}</strong></div>
+                    <a href="{% url 'bookings:passenger_details' trip.pk %}" class="btn btn-metro-outline w-100">Passenger Details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}FAQ | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="container">
+        <span class="eyebrow">FAQ</span>
+        <h1>Answers for passengers and operators.</h1>
+        <p>Clear guidance reduces booking friction and builds trust in the platform.</p>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="faq-shell">
+            <div class="accordion" id="faqAccordion">
+                {% for item in faqs %}
+                <div class="accordion-item metro-accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ forloop.counter }}">
+                            {{ item.question }}
+                        </button>
+                    </h2>
+                    <div id="faq{{ forloop.counter }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            {{ item.answer }}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

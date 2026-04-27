@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block body_class %}dashboard-body{% endblock %}
+
+{% block layout %}
+<div class="dashboard-shell">
+    <aside class="dashboard-sidebar">
+        <a href="{{ dashboard_home_url }}" class="dashboard-logo">
+            <span class="brand-mark">M</span>
+            <span>
+                {{ PROJECT_NAME }}
+                <small>{{ dashboard_logo_label }}</small>
+            </span>
+        </a>
+        <nav class="dashboard-nav grouped-nav">
+            {% for group in dashboard_section_groups %}
+            <div class="dashboard-nav-group">
+                <span class="dashboard-nav-heading">{{ group.label }}</span>
+                {% for section in group.sections %}
+                <a href="{% url section.url_name %}" class="{% if active_dashboard_section == section.key %}active{% endif %}">{{ section.label }}</a>
+                {% endfor %}
+            </div>
+            {% endfor %}
+        </nav>
+        <div class="dashboard-sidebar-footer">
+            <div class="dashboard-user-card">
+                <strong>{{ dashboard_user_label }}</strong>
+                <span>{{ dashboard_user_role|title }}</span>
+            </div>
+            <div class="dashboard-sidebar-links">
+                <a href="{% url 'core:home' %}">Open Website</a>
+                <a href="{% url 'accounts:logout' %}">Sign Out</a>
+            </div>
+        </div>
+    </aside>
+    <div class="dashboard-main">
+        <header class="dashboard-topbar">
+            <div>
+                <h1>{% block dashboard_title %}Dashboard{% endblock %}</h1>
+                <p>{% block dashboard_subtitle %}Operational overview and management controls.{% endblock %}</p>
+            </div>
+            <div class="dashboard-topbar-actions">
+                {% if show_django_admin %}
+                <a class="btn btn-metro-outline" href="{% url 'admin:index' %}">Django Admin</a>
+                {% endif %}
+                <a class="btn btn-metro" href="{% url 'core:home' %}">View Site</a>
+            </div>
+        </header>
+        <div class="dashboard-mobile-nav">
+            {% for group in dashboard_section_groups %}
+            <div class="dashboard-mobile-group">
+                <span>{{ group.label }}</span>
+                <div class="dashboard-mobile-links">
+                    {% for section in group.sections %}
+                    <a href="{% url section.url_name %}" class="{% if active_dashboard_section == section.key %}active{% endif %}">{{ section.label }}</a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <section class="dashboard-content">
+            {% block dashboard_content %}{% endblock %}
+        </section>
+    </div>
+</div>
+{% endblock %}

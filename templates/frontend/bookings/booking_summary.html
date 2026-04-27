@@ -1,0 +1,63 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Booking Summary | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero booking-hero">
+    <div class="container">
+        <span class="eyebrow">Booking Summary</span>
+        <h1>Review before payment.</h1>
+        <p>This is the final check before the booking is created and moved to pending payment.</p>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="info-panel">
+                    {% if hold_expires_at %}
+                    <div class="hold-banner">Current seat hold expires at {{ hold_expires_at|date:"h:i A" }}.</div>
+                    {% endif %}
+                    <h2>Journey and Passengers</h2>
+                    <div class="summary-grid mb-4">
+                        <div class="summary-box"><span>Route</span><strong>{{ trip.route }}</strong></div>
+                        <div class="summary-box"><span>Travel Date</span><strong>{{ trip.travel_date|date:"F j, Y" }}</strong></div>
+                        <div class="summary-box"><span>Coach</span><strong>{{ trip.bus.bus_name }}</strong></div>
+                        <div class="summary-box"><span>Seats</span><strong>{{ selected_seats|join:", " }}</strong></div>
+                        <div class="summary-box"><span>Contact Name</span><strong>{{ contact.contact_name }}</strong></div>
+                        <div class="summary-box"><span>Contact Phone</span><strong>{{ contact.contact_phone }}</strong></div>
+                    </div>
+                    <div class="stack-grid">
+                        {% for seat, passenger in passengers %}
+                        <div class="passenger-card">
+                            <div class="passenger-card-head">
+                                <span class="route-chip">Seat {{ seat }}</span>
+                                <strong>{{ passenger.full_name }}</strong>
+                            </div>
+                            <p>{{ passenger.phone }}{% if passenger.email %} | {{ passenger.email }}{% endif %}</p>
+                            {% if passenger.id_type or passenger.id_number %}
+                            <p>{{ passenger.id_type|title }}{% if passenger.id_number %}: {{ passenger.id_number }}{% endif %}</p>
+                            {% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="summary-card">
+                    <h3>Fare Summary</h3>
+                    <div class="summary-line"><span>Seat Fare</span><strong>NPR {{ subtotal }}</strong></div>
+                    <div class="summary-line"><span>Discount</span><strong>NPR {{ discount }}</strong></div>
+                    <div class="summary-line"><span>Tax</span><strong>NPR {{ tax_amount }}</strong></div>
+                    <div class="summary-line total"><span>Total</span><strong>NPR {{ total }}</strong></div>
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-metro w-100">Create Booking and Continue to Payment</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

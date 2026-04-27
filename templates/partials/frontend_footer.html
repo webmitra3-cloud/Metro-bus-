@@ -1,0 +1,39 @@
+<footer class="metro-footer">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="footer-brand">
+                    <div class="brand-mark">M</div>
+                    <div>
+                        <h5>{{ PROJECT_NAME }}</h5>
+                        <p>Premium intercity bus booking platform built for comfort, trust, and seamless travel planning across Nepal.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-6 col-lg-2">
+                <h6>Explore</h6>
+                <ul class="footer-links">
+                    <li><a href="{% url 'core:home' %}">Home</a></li>
+                    <li><a href="{% url 'core:offers' %}">Offers</a></li>
+                    <li><a href="{% url 'core:about' %}">About</a></li>
+                    <li><a href="{% url 'core:faq' %}">FAQ</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-lg-3">
+                <h6>Support</h6>
+                <ul class="footer-links">
+                    <li><a href="{% url 'core:contact' %}">Contact</a></li>
+                    <li><a href="{% url 'core:testimonials' %}">Testimonials</a></li>
+                    <li><a href="{% url 'accounts:login' %}">Login</a></li>
+                    <li><a href="{% url 'accounts:register' %}">Register</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-3">
+                <h6>Head Office</h6>
+                <p class="mb-1">Kathmandu, Nepal</p>
+                <p class="mb-1">support@metrobus.com</p>
+                <p class="mb-0">+977-9800000000</p>
+            </div>
+        </div>
+    </div>
+</footer>

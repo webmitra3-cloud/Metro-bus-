@@ -1,0 +1,71 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Contact | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="container">
+        <span class="eyebrow">Contact</span>
+        <h1>Talk to the Metro Bus team.</h1>
+        <p>Customer support, route inquiries, and partnership communication live here.</p>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="stack-grid">
+                    {% for item in contact_cards %}
+                    <div class="contact-card">
+                        <span class="eyebrow small">{{ item.title }}</span>
+                        <h3>{{ item.detail }}</h3>
+                        <p>{{ item.meta }}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="info-panel">
+                    <h2>Send a message</h2>
+                    <p>Questions, route issues, and service feedback are now saved directly to the admin contact inbox.</p>
+                    <form class="row g-3" method="post">
+                        {% csrf_token %}
+                        <div class="col-md-6">
+                            <label class="form-label">Full Name</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}<div class="form-error">{{ form.name.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}<div class="form-error">{{ form.email.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            {{ form.phone }}
+                            {% if form.phone.errors %}<div class="form-error">{{ form.phone.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Subject</label>
+                            {{ form.subject }}
+                            {% if form.subject.errors %}<div class="form-error">{{ form.subject.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Message</label>
+                            {{ form.message }}
+                            {% if form.message.errors %}<div class="form-error">{{ form.message.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        {% if form.non_field_errors %}
+                        <div class="col-12"><div class="alert alert-danger metro-inline-alert">{{ form.non_field_errors }}</div></div>
+                        {% endif %}
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-metro">Send Message</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

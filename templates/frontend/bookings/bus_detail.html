@@ -1,0 +1,110 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Bus Details | {{ PROJECT_NAME }}{% endblock %}
+{% block extra_css %}
+<link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero booking-hero">
+    <div class="container">
+        <span class="eyebrow">Bus Details</span>
+        <h1>{{ trip.bus.bus_name }}</h1>
+        <p>Premium trip overview with real schedule, route, coach class, and booking data.</p>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="info-panel">
+                    <div class="journey-head">
+                        <div>
+                            <span class="route-chip">{{ trip.route.source_city }} to {{ trip.route.destination_city }}</span>
+                            <h2>{{ trip.departure_datetime|date:"h:i A" }} to {{ trip.arrival_datetime|date:"h:i A" }}</h2>
+                        </div>
+                        <strong class="journey-price">NPR {{ trip.fare }}</strong>
+                    </div>
+                    <div class="amenity-list">
+                        <span>{{ trip.bus.bus_type.name }}</span>
+                        {% for amenity in trip.bus.amenities.all %}
+                        <span>{{ amenity.name }}</span>
+                        {% empty %}
+                        <span>Premium Service</span>
+                        {% endfor %}
+                    </div>
+                    <div class="trip-timeline">
+                        <div><strong>Boarding</strong><span>{% if trip.schedule.boarding_point %}{{ trip.schedule.boarding_point.name }}{% else %}Main departure point{% endif %}</span></div>
+                        <div><strong>Dropping</strong><span>{% if trip.schedule.dropping_point %}{{ trip.schedule.dropping_point.name }}{% else %}Primary destination stop{% endif %}</span></div>
+                        <div><strong>Travel Date</strong><span>{{ trip.travel_date|date:"F j, Y" }}</span></div>
+                        <div><strong>Assigned Crew</strong><span>{% if trip.staff_assignment %}{{ trip.staff_assignment.driver.full_name }} with {{ trip.staff_assignment.helper.full_name }}{% else %}Crew assignment will appear once scheduled by admin{% endif %}</span></div>
+                    </div>
+                </div>
+                <div class="info-panel mt-4">
+                    <div class="journey-head">
+                        <div>
+                            <span class="route-chip">Live Route Map</span>
+                            <h2>{{ map_points.source.name }} to {{ map_points.destination.name }}</h2>
+                        </div>
+                    </div>
+                    <p>Use this map on the trip detail page to present source, destination, and boarding context during demos.</p>
+                    <div id="tripRouteMap" class="route-map"></div>
+                    {{ map_points|json_script:"trip-map-data" }}
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="summary-card">
+                    <h3>Trip Snapshot</h3>
+                    <div class="summary-line"><span>Available Seats</span><strong>{{ trip.available_seats_cache }}</strong></div>
+                    <div class="summary-line"><span>Travel Date</span><strong>{{ trip.travel_date|date:"M j, Y" }}</strong></div>
+                    <div class="summary-line"><span>Coach Class</span><strong>{{ trip.bus.bus_type.name }}</strong></div>
+                    <div class="summary-line"><span>Bus Number</span><strong>{{ trip.bus.bus_number }}</strong></div>
+                    <a href="{% url 'bookings:seat_selection' trip.pk %}" class="btn btn-metro w-100">Choose Seats</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+{% block extra_js %}
+<script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+></script>
+<script>
+    const mapPayload = JSON.parse(document.getElementById("trip-map-data").textContent);
+    const routeMap = L.map("tripRouteMap").setView(
+        [
+            (mapPayload.source.lat + mapPayload.destination.lat) / 2,
+            (mapPayload.source.lng + mapPayload.destination.lng) / 2
+        ],
+        7
+    );
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 18,
+        attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(routeMap);
+
+    const sourceMarker = L.marker([mapPayload.source.lat, mapPayload.source.lng]).addTo(routeMap);
+    sourceMarker.bindPopup(`<strong>${mapPayload.source.name}</strong><br>${mapPayload.boarding}`);
+
+    const destinationMarker = L.marker([mapPayload.destination.lat, mapPayload.destination.lng]).addTo(routeMap);
+    destinationMarker.bindPopup(`<strong>${mapPayload.destination.name}</strong><br>${mapPayload.dropping}`);
+
+    L.polyline(
+        [
+            [mapPayload.source.lat, mapPayload.source.lng],
+            [mapPayload.destination.lat, mapPayload.destination.lng]
+        ],
+        {color: "#d3a84f", weight: 5, opacity: 0.9}
+    ).addTo(routeMap);
+</script>
+{% endblock %}

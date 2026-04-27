@@ -1,0 +1,78 @@
+{% extends "dashboard_base.html" %}
+
+{% block dashboard_title %}Driver Trip Report{% endblock %}
+{% block dashboard_subtitle %}Passenger, seat, and payment visibility for the assigned trip.{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-secondary-grid">
+    <div class="dashboard-panel compact-panel">
+        <span>Booked Seats</span>
+        <strong>{{ booked_seat_count }}</strong>
+    </div>
+    <div class="dashboard-panel compact-panel">
+        <span>Paid Bookings</span>
+        <strong>{{ paid_booking_count }}</strong>
+    </div>
+    <div class="dashboard-panel compact-panel">
+        <span>Unpaid Bookings</span>
+        <strong>{{ unpaid_booking_count }}</strong>
+    </div>
+    <div class="dashboard-panel compact-panel">
+        <span>Status</span>
+        <strong>{{ trip.get_status_display }}</strong>
+    </div>
+</div>
+
+<div class="dashboard-layout-grid">
+    <div class="dashboard-panel">
+        <h3>Trip Overview</h3>
+        <div class="summary-line"><span>Route</span><strong>{{ trip.route }}</strong></div>
+        <div class="summary-line"><span>Bus</span><strong>{{ trip.bus.bus_name }} ({{ trip.bus.bus_number }})</strong></div>
+        <div class="summary-line"><span>Travel Date</span><strong>{{ trip.travel_date|date:"M j, Y" }}</strong></div>
+        <div class="summary-line"><span>Departure</span><strong>{{ trip.departure_datetime|date:"h:i A" }}</strong></div>
+        <div class="summary-line"><span>Arrival</span><strong>{{ trip.arrival_datetime|date:"h:i A" }}</strong></div>
+        <div class="summary-line"><span>Started</span><strong>{% if trip.started_at %}{{ trip.started_at|date:"M j, Y h:i A" }}{% else %}Not started yet{% endif %}</strong></div>
+        {% if trip.status != "departed" and trip.status != "completed" and trip.status != "cancelled" %}
+        <form method="post" action="{% url 'dashboard:driver_start_trip' trip.pk %}" class="mt-3">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-metro">Start Trip and Send Reminder Emails</button>
+        </form>
+        {% endif %}
+    </div>
+
+    <div class="dashboard-panel">
+        <h3>Driver Notes</h3>
+        <p>When you start the trip, Metro Bus sends an email reminder to passengers using the configured Django email backend. In development, those emails appear in the terminal unless SMTP is configured.</p>
+    </div>
+</div>
+
+<div class="dashboard-panel">
+    <h3>Passenger and Payment Report</h3>
+    <div class="dashboard-table-wrap">
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>Booking</th>
+                    <th>Passenger</th>
+                    <th>Seats</th>
+                    <th>Booking Status</th>
+                    <th>Payment</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in booking_rows %}
+                <tr>
+                    <td>{{ booking.booking_code }}</td>
+                    <td>{{ booking.contact_name }}<div class="dashboard-cell-sub">{{ booking.contact_email }}</div></td>
+                    <td>{{ booking.seats }}</td>
+                    <td><span class="status-pill">{{ booking.booking_status }}</span></td>
+                    <td><span class="status-pill">{{ booking.payment_status }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5">No bookings available for this trip yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

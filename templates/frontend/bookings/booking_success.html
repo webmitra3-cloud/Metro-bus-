@@ -1,0 +1,39 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Booking Created | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="success-section">
+    <div class="container">
+        <div class="success-card">
+            <span class="success-badge">{{ booking.get_status_display }}</span>
+            <h1>Your booking has been created.</h1>
+            <p>The booking is reserved and ready for Khalti payment verification. A booking becomes confirmed only after successful payment lookup.</p>
+            <div class="summary-grid">
+                <div class="summary-box"><span>Booking ID</span><strong>{{ booking.booking_code }}</strong></div>
+                <div class="summary-box"><span>Route</span><strong>{{ booking.trip.route }}</strong></div>
+                <div class="summary-box"><span>Seats</span><strong>{% for seat in booking.seats.all %}{{ seat.seat_number }}{% if not forloop.last %}, {% endif %}{% endfor %}</strong></div>
+                <div class="summary-box"><span>Status</span><strong>{{ booking.get_status_display }}</strong></div>
+                <div class="summary-box"><span>Total</span><strong>NPR {{ booking.total_amount }}</strong></div>
+                <div class="summary-box"><span>Payment</span><strong>{% if booking.payment %}{{ booking.payment.get_status_display }}{% else %}Not initiated{% endif %}</strong></div>
+            </div>
+            <div class="hero-actions justify-content-center">
+                <form method="post" action="{% url 'payments:khalti_initiate' booking.booking_code %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-metro">Pay with Khalti</button>
+                </form>
+                {% if booking.payment %}
+                <a href="{% url 'payments:detail' booking.booking_code %}" class="btn btn-metro-outline">Payment Details</a>
+                {% endif %}
+                {% if booking.ticket %}
+                <a href="{% url 'tickets:ticket_detail' booking.ticket.ticket_number %}" class="btn btn-metro-outline">Ticket</a>
+                {% endif %}
+                {% if booking.invoice %}
+                <a href="{% url 'tickets:invoice_detail' booking.invoice.invoice_number %}" class="btn btn-metro-outline">Invoice</a>
+                {% endif %}
+                <a href="{% url 'core:home' %}" class="btn btn-metro-outline">Return Home</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

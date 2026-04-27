@@ -1,0 +1,88 @@
+{% extends "dashboard_base.html" %}
+
+{% block dashboard_title %}{{ page_title }}{% endblock %}
+{% block dashboard_subtitle %}{{ page_subtitle }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-panel">
+    <div class="dashboard-toolbar">
+        {% if search_placeholder %}
+        <form method="get" class="dashboard-search-form">
+            <input
+                type="search"
+                name="q"
+                value="{{ search_query }}"
+                class="form-control"
+                placeholder="{{ search_placeholder }}"
+            >
+            <button type="submit" class="btn btn-metro">Search</button>
+        </form>
+        {% endif %}
+
+        {% if actions %}
+        <div class="dashboard-toolbar-actions">
+            {% for action in actions %}
+            <a href="{{ action.url }}" class="btn {% if action.style == 'primary' %}btn-metro{% else %}btn-metro-outline{% endif %}">
+                {{ action.label }}
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="dashboard-list-meta">
+        <strong>{{ page_obj.paginator.count|default:items|length }}</strong>
+        <span>records in {{ page_title|lower }}</span>
+    </div>
+
+    <div class="dashboard-table-wrap">
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    {% for column in columns %}
+                    <th>{{ column }}</th>
+                    {% endfor %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    {% for value in row %}
+                    <td>
+                        {% if value.text %}
+                            {% if value.badge %}
+                            <span class="status-pill">{{ value.text }}</span>
+                            {% else %}
+                            <div class="dashboard-cell-main">{{ value.text }}</div>
+                            {% endif %}
+                            {% if value.subtext %}
+                            <div class="dashboard-cell-sub">{{ value.subtext }}</div>
+                            {% endif %}
+                        {% else %}
+                            {{ value }}
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="{{ columns|length }}">No records available.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% if is_paginated %}
+    <div class="dashboard-pagination">
+        {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="btn btn-metro-outline">Previous</a>
+        {% endif %}
+        <span>Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}" class="btn btn-metro-outline">Next</a>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

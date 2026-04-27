@@ -1,0 +1,18 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Payment Failure | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="success-section">
+    <div class="container">
+        <div class="success-card">
+            <span class="success-badge">Payment Failed</span>
+            <h1>Payment could not be completed.</h1>
+            <p>The booking remains available for review or retry depending on its current status.</p>
+            <div class="hero-actions justify-content-center">
+                <a href="{% url 'core:home' %}" class="btn btn-metro">Return Home</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

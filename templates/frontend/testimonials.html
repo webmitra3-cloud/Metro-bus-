@@ -1,0 +1,43 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Testimonials | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="container">
+        <span class="eyebrow">Testimonials</span>
+        <h1>What travelers value in a premium booking flow.</h1>
+        <p>Passenger feedback from real demo records seeded into the Metro Bus platform.</p>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Passenger Reviews</span>
+            <h2>Real records from the seeded Metro Bus demo environment</h2>
+            <p>Average rating: {{ average_rating }}/5</p>
+        </div>
+        <div class="row g-4">
+            {% for item in testimonials %}
+            <div class="col-md-4">
+                <div class="testimonial-card h-100">
+                    <p>"{{ item.review }}"</p>
+                    <div class="testimonial-meta">
+                        <strong>{{ item.full_name }}</strong>
+                        <span>{{ item.location|default:item.role_label }}</span>
+                        <span>{{ item.rating }}/5 rating</span>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="testimonial-card">
+                    <p>No testimonials available yet.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}

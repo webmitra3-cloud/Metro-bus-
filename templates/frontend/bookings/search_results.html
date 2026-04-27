@@ -1,0 +1,128 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Search Results | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero booking-hero">
+    <div class="container">
+        <span class="eyebrow">Search Results</span>
+        <h1>
+            {% if search_summary.source and search_summary.destination %}
+            {{ search_summary.source }} to {{ search_summary.destination }} departures
+            {% else %}
+            Explore premium departures across Nepal.
+            {% endif %}
+        </h1>
+        <p>
+            {% if search_summary.travel_date %}
+            Scheduled options for {{ search_summary.travel_date|date:"F j, Y" }}.
+            {% else %}
+            Compare routes, departure times, fares, and coach amenities.
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="filter-panel">
+                    <h3>Refine Search</h3>
+                    <form class="stack-grid" method="get">
+                        <div>
+                            <label class="form-label">Source</label>
+                            {{ form.source }}
+                        </div>
+                        <div>
+                            <label class="form-label">Destination</label>
+                            {{ form.destination }}
+                        </div>
+                        <div>
+                            <label class="form-label">Travel Date</label>
+                            {{ form.travel_date }}
+                        </div>
+                        <div>
+                            <label class="form-label">Bus Type</label>
+                            {{ form.bus_type }}
+                        </div>
+                        <div>
+                            <label class="form-label">Departure Window</label>
+                            {{ form.departure_window }}
+                        </div>
+                        {% if form.non_field_errors %}
+                        <div class="alert alert-danger metro-inline-alert mb-0">{{ form.non_field_errors }}</div>
+                        {% endif %}
+                        <button type="submit" class="btn btn-metro w-100">Apply Filters</button>
+                    </form>
+                    <div class="filter-summary">
+                        <span>{{ trips|length }} departure{{ trips|length|pluralize }} found</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="stack-grid">
+                    {% for trip in trips %}
+                    <div class="result-card">
+                        <div class="result-main">
+                            <div>
+                                <span class="route-chip">{{ trip.bus.bus_type.name }}</span>
+                                <h3>{{ trip.bus.bus_name }}</h3>
+                                <p>{{ trip.departure_datetime|date:"h:i A" }} departure | {{ trip.arrival_datetime|date:"h:i A" }} arrival | {{ trip.route }}</p>
+                            </div>
+                            <div class="result-price">NPR {{ trip.fare }}</div>
+                        </div>
+                        <div class="result-meta">
+                            {% for amenity in trip.bus.amenities.all|slice:":3" %}
+                            <span>{{ amenity.name }}</span>
+                            {% empty %}
+                            <span>Premium Coach</span>
+                            {% endfor %}
+                            <span>{{ trip.available_seats_cache }} seats left</span>
+                            <a href="{% url 'bookings:bus_detail' trip.pk %}" class="btn btn-metro">View Seats</a>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="result-card empty-state-card">
+                        <div>
+                            <span class="route-chip">No Results</span>
+                            <h3>No matching departures found.</h3>
+                            <p>Try a different travel date, route pair, or bus type filter.</p>
+                        </div>
+                    </div>
+                    {% if related_trips %}
+                    <div class="result-card">
+                        <div>
+                            <span class="route-chip">Suggested</span>
+                            <h3>Nearby route options you can still book</h3>
+                            <p>These departures are related to your selected source or destination.</p>
+                        </div>
+                    </div>
+                    {% for trip in related_trips %}
+                    <div class="result-card">
+                        <div class="result-main">
+                            <div>
+                                <span class="route-chip">{{ trip.bus.bus_type.name }}</span>
+                                <h3>{{ trip.bus.bus_name }}</h3>
+                                <p>{{ trip.departure_datetime|date:"h:i A" }} departure | {{ trip.arrival_datetime|date:"h:i A" }} arrival | {{ trip.route }}</p>
+                            </div>
+                            <div class="result-price">NPR {{ trip.fare }}</div>
+                        </div>
+                        <div class="result-meta">
+                            {% for amenity in trip.bus.amenities.all|slice:":3" %}
+                            <span>{{ amenity.name }}</span>
+                            {% empty %}
+                            <span>Premium Coach</span>
+                            {% endfor %}
+                            <span>{{ trip.available_seats_cache }} seats left</span>
+                            <a href="{% url 'bookings:bus_detail' trip.pk %}" class="btn btn-metro">View Seats</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

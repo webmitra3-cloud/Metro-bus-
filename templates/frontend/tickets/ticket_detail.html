@@ -1,0 +1,46 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Ticket | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="section-shell">
+    <div class="container">
+        <div class="print-header">
+            <span class="eyebrow">Issued Ticket</span>
+            <h1>{{ ticket.ticket_number }}</h1>
+            <p>Passenger travel ticket generated after verified payment.</p>
+        </div>
+        <div class="ticket-layout">
+            <div class="ticket-card-main">
+                <div class="ticket-strip">
+                    <span class="success-badge">{{ ticket.get_status_display }}</span>
+                    <strong>{{ ticket.booking.trip.route }}</strong>
+                </div>
+                <div class="summary-grid">
+                    <div class="summary-box"><span>Travel Date</span><strong>{{ ticket.booking.trip.travel_date|date:"F j, Y" }}</strong></div>
+                    <div class="summary-box"><span>Departure</span><strong>{{ ticket.booking.trip.departure_datetime|date:"h:i A" }}</strong></div>
+                    <div class="summary-box"><span>Bus</span><strong>{{ ticket.booking.trip.bus.bus_name }}</strong></div>
+                    <div class="summary-box"><span>Coach Type</span><strong>{{ ticket.booking.trip.bus.bus_type.name }}</strong></div>
+                </div>
+                <div class="stack-grid mt-4">
+                    {% for seat in ticket.booking.seats.all %}
+                    <div class="passenger-card">
+                        <div class="passenger-card-head">
+                            <span class="route-chip">Seat {{ seat.seat_number }}</span>
+                            <strong>{{ seat.passenger.full_name }}</strong>
+                        </div>
+                        <p>{{ seat.passenger.phone }}{% if seat.passenger.id_number %} | {{ seat.passenger.id_number }}{% endif %}</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="ticket-card-side">
+                <h3>Ticket QR Payload</h3>
+                <div class="qr-placeholder">{{ ticket.qr_data }}</div>
+                <p>Printable ticket view can later be converted into PDF or QR image generation if required.</p>
+                <button type="button" class="btn btn-metro-outline w-100" onclick="window.print()">Print Ticket</button>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

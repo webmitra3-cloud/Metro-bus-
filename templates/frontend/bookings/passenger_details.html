@@ -1,0 +1,113 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Passenger Details | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero booking-hero">
+    <div class="container">
+        <span class="eyebrow">Passenger Details</span>
+        <h1>Enter traveler information.</h1>
+        <p>Seat holds are active while you complete contact and passenger details.</p>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="info-panel">
+                    {% if hold_expires_at %}
+                    <div class="hold-banner">Seat hold expires at {{ hold_expires_at|date:"h:i A" }}.</div>
+                    {% endif %}
+                    <form class="row g-4" method="post">
+                        {% csrf_token %}
+                        <div class="col-12">
+                            <h2>Primary Contact</h2>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Name</label>
+                            {{ contact_form.contact_name }}
+                            {% if contact_form.contact_name.errors %}<div class="form-error">{{ contact_form.contact_name.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Contact Phone</label>
+                            {{ contact_form.contact_phone }}
+                            {% if contact_form.contact_phone.errors %}<div class="form-error">{{ contact_form.contact_phone.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Contact Email</label>
+                            {{ contact_form.contact_email }}
+                            {% if contact_form.contact_email.errors %}<div class="form-error">{{ contact_form.contact_email.errors|join:", " }}</div>{% endif %}
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Notes</label>
+                            {{ contact_form.notes }}
+                            {% if contact_form.notes.errors %}<div class="form-error">{{ contact_form.notes.errors|join:", " }}</div>{% endif %}
+                        </div>
+
+                        {{ passenger_formset.management_form }}
+                        <div class="col-12">
+                            <h2>Passenger Details</h2>
+                        </div>
+                        {% for seat, form in seat_passenger_pairs %}
+                        <div class="col-12">
+                            <div class="passenger-card">
+                                <div class="passenger-card-head">
+                                    <span class="route-chip">Seat {{ seat }}</span>
+                                    <strong>Passenger {{ forloop.counter }}</strong>
+                                </div>
+                                <div class="row g-3 mt-1">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Full Name</label>
+                                        {{ form.full_name }}
+                                        {% if form.full_name.errors %}<div class="form-error">{{ form.full_name.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Phone</label>
+                                        {{ form.phone }}
+                                        {% if form.phone.errors %}<div class="form-error">{{ form.phone.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Email</label>
+                                        {{ form.email }}
+                                        {% if form.email.errors %}<div class="form-error">{{ form.email.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Gender</label>
+                                        {{ form.gender }}
+                                        {% if form.gender.errors %}<div class="form-error">{{ form.gender.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">ID Type</label>
+                                        {{ form.id_type }}
+                                        {% if form.id_type.errors %}<div class="form-error">{{ form.id_type.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">ID Number</label>
+                                        {{ form.id_number }}
+                                        {% if form.id_number.errors %}<div class="form-error">{{ form.id_number.errors|join:", " }}</div>{% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-metro">Review Booking</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="summary-card">
+                    <h3>Booking Snapshot</h3>
+                    <div class="summary-line"><span>Route</span><strong>{{ trip.route }}</strong></div>
+                    <div class="summary-line"><span>Seats</span><strong>{{ selected_seats|join:", " }}</strong></div>
+                    <div class="summary-line"><span>Passengers</span><strong>{{ selected_seats|length }}</strong></div>
+                    <div class="summary-line"><span>Total</span><strong>NPR {{ selected_total }}</strong></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

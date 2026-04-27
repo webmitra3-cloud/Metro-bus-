@@ -1,0 +1,99 @@
+{% extends "dashboard_base.html" %}
+
+{% block dashboard_title %}Crew Assignments{% endblock %}
+{% block dashboard_subtitle %}Assign drivers and helpers to trips by route and bus with a single management workflow.{% endblock %}
+
+{% block dashboard_content %}
+<div class="dashboard-secondary-grid">
+    <div class="dashboard-panel compact-panel">
+        <span>Total Assignments</span>
+        <strong>{{ assignment_count }}</strong>
+    </div>
+    <div class="dashboard-panel compact-panel">
+        <span>Unassigned Upcoming Trips</span>
+        <strong>{{ unassigned_trip_count }}</strong>
+    </div>
+</div>
+
+<div class="dashboard-layout-grid">
+    <div class="dashboard-panel">
+        <h3>Create or Update Assignment</h3>
+        <form method="post" class="row g-3">
+            {% csrf_token %}
+            <div class="col-12">
+                <label class="form-label">Trip</label>
+                {{ form.trip }}
+                {% if form.trip.errors %}<div class="form-error">{{ form.trip.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Driver</label>
+                {{ form.driver }}
+                {% if form.driver.errors %}<div class="form-error">{{ form.driver.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">Helper</label>
+                {{ form.helper }}
+                {% if form.helper.errors %}<div class="form-error">{{ form.helper.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="col-12">
+                <label class="form-label">Remarks</label>
+                {{ form.remarks }}
+                {% if form.remarks.errors %}<div class="form-error">{{ form.remarks.errors|join:", " }}</div>{% endif %}
+            </div>
+            {% if form.non_field_errors %}
+            <div class="col-12"><div class="alert alert-danger metro-inline-alert">{{ form.non_field_errors }}</div></div>
+            {% endif %}
+            <div class="col-12">
+                <button type="submit" class="btn btn-metro">Save Assignment</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="dashboard-panel">
+        <h3>Upcoming Trips</h3>
+        <div class="stack-grid">
+            {% for trip in upcoming_trips %}
+            <div class="assignment-trip-card">
+                <div>
+                    <strong>{{ trip.route }}</strong>
+                    <p>{{ trip.bus.bus_name }} | {{ trip.travel_date|date:"M j, Y" }} | {{ trip.departure_datetime|date:"h:i A" }}</p>
+                </div>
+                <a href="?trip={{ trip.pk }}" class="btn btn-metro-outline">Assign</a>
+            </div>
+            {% empty %}
+            <p>No trips available for assignment.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="dashboard-panel">
+    <h3>Recent Assignment Records</h3>
+    <div class="dashboard-table-wrap">
+        <table class="dashboard-table">
+            <thead>
+                <tr>
+                    <th>Trip</th>
+                    <th>Bus</th>
+                    <th>Driver</th>
+                    <th>Helper</th>
+                    <th>Remarks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for assignment in recent_assignments %}
+                <tr>
+                    <td>{{ assignment.trip.route }} on {{ assignment.trip.travel_date|date:"Y-m-d" }}</td>
+                    <td>{{ assignment.trip.bus.bus_name }}</td>
+                    <td>{{ assignment.driver.full_name }}</td>
+                    <td>{{ assignment.helper.full_name }}</td>
+                    <td>{{ assignment.remarks|default:"-" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5">No assignments recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

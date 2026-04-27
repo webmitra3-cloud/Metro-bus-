@@ -1,0 +1,208 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}{{ PROJECT_NAME }} | Premium Bus Booking{% endblock %}
+
+{% block content %}
+<section class="hero-section hero-rich">
+    <div class="container">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="eyebrow">Premium Transport Booking</span>
+                <h1>Premium road travel, redesigned for modern Nepal.</h1>
+                <p class="hero-copy">Search routes, compare coach classes, choose your exact seat, and move through a cleaner booking experience built to feel trustworthy from the first click.</p>
+                <div class="hero-actions">
+                    <a href="{% url 'bookings:search_results' %}" class="btn btn-metro btn-lg">Search Tickets</a>
+                    <a href="{% url 'core:offers' %}" class="btn btn-metro-outline btn-lg">View Offers</a>
+                </div>
+                <div class="hero-stats">
+                    <div><strong>50+</strong><span>Premium Coaches</span></div>
+                    <div><strong>30+</strong><span>Key Routes</span></div>
+                    <div><strong>24/7</strong><span>Booking Support</span></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="search-panel search-panel-premium">
+                    <div class="search-panel-header">
+                        <h2>Plan Your Trip</h2>
+                        <p>Fast route search with a premium booking flow.</p>
+                    </div>
+                    <form class="row g-3" action="{% url 'bookings:search_results' %}">
+                        <div class="col-md-6">
+                            <label class="form-label">From</label>
+                            <select class="form-select" name="source">
+                                <option value="">Select source</option>
+                                {% for city in cities %}
+                                <option value="{{ city }}">{{ city }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">To</label>
+                            <select class="form-select" name="destination">
+                                <option value="">Select destination</option>
+                                {% for city in cities %}
+                                <option value="{{ city }}">{{ city }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Travel Date</label>
+                            <input type="date" class="form-control" name="travel_date">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Bus Type</label>
+                            <select class="form-select" name="bus_type">
+                                <option value="">All Types</option>
+                                {% for bus_type in bus_types %}
+                                <option value="{{ bus_type.pk }}">{{ bus_type.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-metro w-100">Find Available Buses</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Popular Routes</span>
+            <h2>Intercity journeys people book the most</h2>
+        </div>
+        <div class="row g-4">
+            {% for item in popular_routes %}
+            <div class="col-md-4">
+                <div class="route-card">
+                    <div class="route-card-top">
+                        <span class="route-chip">Trending</span>
+                        <strong>{{ item.fare }}</strong>
+                    </div>
+                    <h3>{{ item.route }}</h3>
+                    <p>Estimated duration: {{ item.duration }}</p>
+                    <a href="{% url 'bookings:search_results' %}?source={{ item.source|urlencode }}&destination={{ item.destination|urlencode }}" class="route-link">View departures</a>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="route-card">
+                    <h3>No live route data yet</h3>
+                    <p>Run the demo seed command or add trips from the admin panel to populate the homepage with live departures.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="feature-section">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Why Metro Bus</span>
+            <h2>A cleaner, smarter premium booking experience</h2>
+        </div>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <h3>Live Seat Selection</h3>
+                    <p>Choose preferred seats with a clear layout, seat states, and fare visibility.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <h3>Secure Khalti Payment</h3>
+                    <p>Structured payment verification with clear success, failure, and booking status feedback.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <h3>Operational Visibility</h3>
+                    <p>Trips, drivers, helpers, bookings, and reports managed from one refined admin workspace.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section-shell section-alt">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Offers</span>
+            <h2>Promotions designed to feel current, not generic</h2>
+        </div>
+        <div class="row g-4">
+            {% for offer in offers %}
+            <div class="col-md-4">
+                <div class="offer-card">
+                    <span class="offer-tag">{{ offer.code }}</span>
+                    <h3>{{ offer.title }}</h3>
+                    <p>{{ offer.description }}</p>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12"><div class="offer-card"><h3>No active offers</h3><p>Offer campaigns will appear here once published by the admin team.</p></div></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Testimonials</span>
+            <h2>Passengers notice the difference in the experience</h2>
+        </div>
+        <div class="row g-4">
+            {% for item in testimonials %}
+            <div class="col-md-4">
+                <div class="testimonial-card">
+                    <p>"{{ item.review }}"</p>
+                    <div class="testimonial-meta">
+                        <strong>{{ item.full_name }}</strong>
+                        <span>{{ item.location|default:item.role_label }}</span>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12"><div class="testimonial-card"><p>No testimonials have been published yet.</p></div></div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section class="section-shell section-alt">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">FAQ</span>
+            <h2>Questions passengers usually ask before they book</h2>
+        </div>
+        <div class="faq-shell">
+            <div class="accordion" id="homeFaqAccordion">
+                {% for item in featured_faqs %}
+                <div class="accordion-item metro-accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button {% if not forloop.first %}collapsed{% endif %}" type="button" data-bs-toggle="collapse" data-bs-target="#homeFaq{{ forloop.counter }}">
+                            {{ item.question }}
+                        </button>
+                    </h2>
+                    <div id="homeFaq{{ forloop.counter }}" class="accordion-collapse collapse {% if forloop.first %}show{% endif %}" data-bs-parent="#homeFaqAccordion">
+                        <div class="accordion-body">
+                            {{ item.answer }}
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="offer-card">
+                    <h3>No FAQs published yet</h3>
+                    <p>Add FAQs from the admin side or run the seed command to fill this section.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Payment Details | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero booking-hero">
+    <div class="container">
+        <span class="eyebrow">Payment Details</span>
+        <h1>{{ payment.booking.booking_code }}</h1>
+        <p>Track Khalti transaction state, booking reference, and payment verification details.</p>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <div class="info-panel">
+                    <h2>Transaction Snapshot</h2>
+                    <div class="summary-grid">
+                        <div class="summary-box"><span>Booking Code</span><strong>{{ payment.booking.booking_code }}</strong></div>
+                        <div class="summary-box"><span>Provider</span><strong>{{ payment.get_provider_display }}</strong></div>
+                        <div class="summary-box"><span>Payment Status</span><strong>{{ payment.get_status_display }}</strong></div>
+                        <div class="summary-box"><span>Amount</span><strong>NPR {{ payment.amount }}</strong></div>
+                        <div class="summary-box"><span>PIDX</span><strong>{{ payment.pidx|default:"Not generated" }}</strong></div>
+                        <div class="summary-box"><span>Reference</span><strong>{{ payment.payment_reference|default:"Pending" }}</strong></div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-4">
+                <div class="summary-card">
+                    <h3>Actions</h3>
+                    <div class="summary-line"><span>Booking Status</span><strong>{{ payment.booking.get_status_display }}</strong></div>
+                    <div class="summary-line"><span>Paid At</span><strong>{% if payment.paid_at %}{{ payment.paid_at|date:"M j, Y h:i A" }}{% else %}Pending{% endif %}</strong></div>
+                    {% if payment.booking.ticket %}
+                    <a href="{% url 'tickets:ticket_detail' payment.booking.ticket.ticket_number %}" class="btn btn-metro-outline w-100 mb-3">Open Ticket</a>
+                    {% endif %}
+                    {% if payment.booking.invoice %}
+                    <a href="{% url 'tickets:invoice_detail' payment.booking.invoice.invoice_number %}" class="btn btn-metro-outline w-100 mb-3">Open Invoice</a>
+                    {% endif %}
+                    <form method="post" action="{% url 'payments:khalti_initiate' payment.booking.booking_code %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-metro w-100">Retry Khalti Payment</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

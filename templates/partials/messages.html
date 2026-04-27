@@ -1,0 +1,9 @@
+{% if messages %}
+<div class="toast-stack position-fixed top-0 end-0 p-3">
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags|default:'info' }} shadow-sm metro-alert" role="alert">
+        {{ message }}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

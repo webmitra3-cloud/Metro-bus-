@@ -1,0 +1,138 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Profile | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="account-section">
+    <div class="container">
+        <div class="account-header">
+            <div>
+                <span class="eyebrow">Passenger Account</span>
+                <h1>Your profile and booking activity.</h1>
+                <p>Keep your contact details updated for tickets, payment receipts, and trip communication.</p>
+            </div>
+            <div class="account-summary-card">
+                <span>Total Bookings</span>
+                <strong>{{ booking_count }}</strong>
+                <a href="{% url 'accounts:booking_history' %}" class="btn btn-metro mb-3 w-100">Booking History</a>
+                <a href="{% url 'accounts:password_change' %}" class="btn btn-metro-outline w-100">Change Password</a>
+            </div>
+        </div>
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="row g-4">
+                <div class="col-lg-5">
+                    <div class="account-panel">
+                        <h3>Account Details</h3>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">First Name</label>
+                                {{ user_form.first_name }}
+                                {% if user_form.first_name.errors %}<div class="form-error">{{ user_form.first_name.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Last Name</label>
+                                {{ user_form.last_name }}
+                                {% if user_form.last_name.errors %}<div class="form-error">{{ user_form.last_name.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Email</label>
+                                {{ user_form.email }}
+                                {% if user_form.email.errors %}<div class="form-error">{{ user_form.email.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Phone</label>
+                                {{ user_form.phone }}
+                                {% if user_form.phone.errors %}<div class="form-error">{{ user_form.phone.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Address</label>
+                                {{ user_form.address }}
+                                {% if user_form.address.errors %}<div class="form-error">{{ user_form.address.errors|join:", " }}</div>{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="account-panel">
+                        <h3>Passenger Profile</h3>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Full Name</label>
+                                {{ form.full_name }}
+                                {% if form.full_name.errors %}<div class="form-error">{{ form.full_name.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Gender</label>
+                                {{ form.gender }}
+                                {% if form.gender.errors %}<div class="form-error">{{ form.gender.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Date of Birth</label>
+                                {{ form.date_of_birth }}
+                                {% if form.date_of_birth.errors %}<div class="form-error">{{ form.date_of_birth.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Profile Image</label>
+                                {{ form.profile_image }}
+                                {% if form.profile_image.errors %}<div class="form-error">{{ form.profile_image.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Profile Address</label>
+                                {{ form.address }}
+                                {% if form.address.errors %}<div class="form-error">{{ form.address.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Emergency Contact Name</label>
+                                {{ form.emergency_contact_name }}
+                                {% if form.emergency_contact_name.errors %}<div class="form-error">{{ form.emergency_contact_name.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Emergency Contact Phone</label>
+                                {{ form.emergency_contact_phone }}
+                                {% if form.emergency_contact_phone.errors %}<div class="form-error">{{ form.emergency_contact_phone.errors|join:", " }}</div>{% endif %}
+                            </div>
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-metro w-100">Save Profile</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+        <div class="account-panel recent-bookings-panel mt-4">
+            <div class="dashboard-panel-head">
+                <div>
+                    <h3>Recent Bookings</h3>
+                    <p>Your latest reservation activity and payment states.</p>
+                </div>
+                <a href="{% url 'accounts:booking_history' %}" class="btn btn-metro-outline">View All</a>
+            </div>
+            <div class="dashboard-table-wrap">
+                <table class="dashboard-table">
+                    <thead>
+                        <tr>
+                            <th>Booking</th>
+                            <th>Route</th>
+                            <th>Status</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in recent_bookings %}
+                        <tr>
+                            <td><a href="{% url 'accounts:booking_detail' booking.booking_code %}">{{ booking.booking_code }}</a></td>
+                            <td>{{ booking.trip.route }}</td>
+                            <td><span class="status-pill">{{ booking.get_status_display }}</span></td>
+                            <td>NPR {{ booking.total_amount }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4">No bookings yet. Start with a route search from the home page.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

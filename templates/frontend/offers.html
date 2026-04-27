@@ -1,0 +1,44 @@
+{% extends "frontend_base.html" %}
+
+{% block title %}Offers | {{ PROJECT_NAME }}{% endblock %}
+
+{% block content %}
+<section class="page-hero page-hero-sm">
+    <div class="container">
+        <span class="eyebrow">Offers</span>
+        <h1>Smarter pricing for premium journeys.</h1>
+        <p>Browse current fare campaigns and seasonal deals from the Metro Bus network.</p>
+    </div>
+</section>
+
+<section class="section-shell">
+    <div class="container">
+        <div class="section-heading">
+            <span class="eyebrow">Current Campaigns</span>
+            <h2>Live offers linked to your upcoming routes</h2>
+            <p>{{ upcoming_trip_count }} upcoming demo trips are ready to test against these offers.</p>
+        </div>
+        <div class="row g-4">
+            {% for offer in offers %}
+            <div class="col-md-4">
+                <div class="offer-card h-100">
+                    <span class="offer-tag">{{ offer.code }}</span>
+                    <h3>{{ offer.title }}</h3>
+                    <p>{{ offer.description }}</p>
+                    <div class="summary-line"><span>Valid From</span><strong>{{ offer.valid_from|date:"M j, Y" }}</strong></div>
+                    <div class="summary-line"><span>Discount</span><strong>{{ offer.discount_percentage }}%</strong></div>
+                    <div class="summary-line"><span>Valid Until</span><strong>{{ offer.valid_until|date:"M j, Y" }}</strong></div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12">
+                <div class="offer-card">
+                    <h3>No active offers right now.</h3>
+                    <p>Run the seed command or add offers from the admin panel to populate this page.</p>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endblock %}
